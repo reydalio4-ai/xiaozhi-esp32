@@ -6,6 +6,7 @@
 #include "button.h"
 #include "config.h"
 #include "mcp_server.h"
+#include "app.launcher.h"
 
 #include <esp_log.h>
 #include "i2c_device.h"
@@ -99,7 +100,7 @@ private:
             .flags = {
                 .enable_internal_pullup = 1,
             },
-        };ь
+        };
         ESP_ERROR_CHECK(i2c_new_master_bus(&i2c_bus_cfg, &i2c_bus_));
     }
     
@@ -231,7 +232,7 @@ private:
             pwr_button_.OnPressUpDel();
         });
 
-        volume_up_button_.OnClick([this]() {
+        volume_up_button_.OnClick([this]() { ... });
             auto codec = Board::GetInstance().GetAudioCodec();
             auto volume = codec->output_volume() + 10;
             if (volume > 100) {
@@ -241,12 +242,12 @@ private:
             GetDisplay()->ShowNotification(Lang::Strings::VOLUME + std::to_string(volume/10));
         });
 
-        volume_up_button_.OnLongPress([this]() {
+        volume_up_button_.OnLongPress([this]() { ... });
             Board::GetInstance().GetAudioCodec()->SetOutputVolume(100);
             GetDisplay()->ShowNotification(Lang::Strings::MAX_VOLUME);
         });
 
-        volume_down_button_.OnClick([this]() {
+        volume_down_button_.OnClick([this]() { ... });
             auto codec = Board::GetInstance().GetAudioCodec();
             auto volume = codec->output_volume() - 10;
             if (volume < 0) {
@@ -256,7 +257,7 @@ private:
             GetDisplay()->ShowNotification(Lang::Strings::VOLUME + std::to_string(volume/10));
         });
 
-        volume_down_button_.OnLongPress([this]() {
+        volume_down_button_.OnLongPress([this]() { ... });
             Board::GetInstance().GetAudioCodec()->SetOutputVolume(0);
             GetDisplay()->ShowNotification(Lang::Strings::MUTED);
         });
