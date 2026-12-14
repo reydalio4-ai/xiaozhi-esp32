@@ -1492,3 +1492,31 @@ void Application::ResetProtocol() {
         protocol_.reset();
     });
 }
+
+
+void Application::SuspendAssistantForLauncher() {
+    if (GetDeviceState() == kDeviceStateNotifying) {
+        StopNotification();
+    }
+    if (protocol_ && protocol_->IsAudioChannelOpened()) {
+        protocol_->CloseAudioChannel();
+    }
+    audio_service_.EnableVoiceProcessing(false);
+    audio_service_.EnableWakeWordDetection(false);
+    audio_service_.ReleaseWakeWordResources();
+    while (audio_service_.PopPacketFromSendQueue()) {
+    }
+    audio_service_.ResetDecoder();
+    if (GetDeviceState() != kDeviceStateStarting && GetDeviceState() != kDeviceStateWifiConfiguring &&
+        GetDeviceState() != kDeviceStateActivating) {
+        SetDeviceState(kDeviceStateIdle);
+    }
+}
+
+void Application::ResumeAssistantFromLauncher() {
+    auto state = GetDeviceState();
+    if (state == kDeviceStateIdle) {
+        audio_service_.EnableWakeWordDetection(true);
+        ToggleChatState();
+    }
+}
